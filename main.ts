@@ -1,6 +1,6 @@
 // DEAL OR NO DEAL, handed in (Node 22, standard library only): the site is
 // this directory's app/ folder — plain static files a browser opens at
-// app/index.html (ES modules, CSS, no build step), its 49 deals held in its
+// app/index.html (ES modules, CSS, no build step), its 51 deals held in its
 // own data.js: nothing it runs, styles or shows loads over the network, and
 // each deal links out to its store. The program hands it in: it copies app/
 // and screenshots/ from beside this file to /output and writes
@@ -9,14 +9,15 @@
 // library. Leave vendor/makefun-frontend.ts as it is: the scorer requires
 // dossier.json to be byte for byte what its own copy writes.
 //
-// The site itself is DEAL OR NO DEAL: a Black Friday 2026 deal finder of 49
+// The site itself is DEAL OR NO DEAL: a Black Friday 2026 deal finder of 51
 // real deals, each with its store, sale price, usual price, discount, dollars
 // saved, the date its price was checked and a verdict on whether it is
 // really a deal — with working search, category / store / verdict / discount
-// filters and sorting, a discount ranking, and a page explaining how every
-// price was checked. Put 3 or 4 PNG or JPEG screenshots of it running in
-// screenshots/ (the first by name is the cover; one may be a 390 x 844 phone
-// view; shots.json says which views these were taken of), and run it.
+// filters and sorting, a watchlist saved in the browser, a discount ranking,
+// and a page explaining how every price was checked. Put 3 or 4 PNG or JPEG
+// screenshots of it running in screenshots/ (the first by name is the cover;
+// one may be a 390 x 844 phone view; shots.json says which views these were
+// taken of), and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

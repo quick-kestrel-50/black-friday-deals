@@ -1,4 +1,4 @@
-// DEAL OR NO DEAL — the deals. 49 real Black Friday 2026 deals, each one read
+// DEAL OR NO DEAL — the deals. 51 real Black Friday 2026 deals, each one read
 // from a retailer listing or a deals roundup that names the retailer, on
 // 2026-11-27 (08:30 UTC). Nothing here is invented: every price below is the
 // price a published roundup reported for that store on that morning, with the
@@ -13,6 +13,7 @@
 //   GOOD      — a solid 25–39% cut on a current product
 //   OK        — a real cut under 25%; buy it if you wanted it anyway
 // `evidence` is the one-line reason, in the roundup's own terms.
+// `alsoAt` names another store where the same price was reported, when one was.
 
 export const CHECKED = "2026-11-27T08:30:00Z";
 
@@ -55,6 +56,19 @@ export const deals = [
     source: "Popular Science Walmart deals, checked Nov 12 on Walmart.com",
     verdict: "REAL DEAL",
     evidence: "51% off; $328 for a 75-inch 2026 4K TV with Dolby Vision.",
+  },
+  {
+    id: "vizio-75-qled",
+    title: "VIZIO 75-inch Class 4K QLED Smart TV",
+    store: "Walmart",
+    category: "TVs",
+    price: 348,
+    was: 428,
+    url: "https://www.walmart.com/search?q=VIZIO+75-inch+4K+QLED+Smart+TV",
+    checked: CHECKED,
+    source: "DealNews Walmart Black Friday guide, Nov 26",
+    verdict: "OK",
+    evidence: "$80 off the 75-inch QLED; a real cut, but the smallest TV cut here.",
   },
   {
     id: "insignia-55-qf",
@@ -120,6 +134,7 @@ export const deals = [
     source: "Best Buy Black Friday release, Nov 17, via AppleScoop",
     verdict: "REAL DEAL",
     evidence: "$250 off the current-model MacBook Air; the deal every roundup leads with.",
+    alsoAt: "Amazon $1,049",
   },
   {
     id: "hp-omnibook5",
@@ -198,6 +213,7 @@ export const deals = [
     source: "The Verge, via The Tech Hacker, Nov 23",
     verdict: "NEW LOW",
     evidence: "Record low: $100 off list and about $20 below the previous record.",
+    alsoAt: "Best Buy $149.99 · Walmart $149 · Target $149.99",
   },
   {
     id: "beats-solo4",
@@ -315,6 +331,19 @@ export const deals = [
     source: "Fox / Mingooland Black Friday deals, Nov 26",
     verdict: "GOOD",
     evidence: "34% off Bose's pocket speaker.",
+  },
+  {
+    id: "marshall-stanmore3",
+    title: "Marshall Stanmore III Bluetooth home speaker",
+    store: "Best Buy",
+    category: "Audio",
+    price: 250,
+    was: 400,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=Marshall+Stanmore+III+speaker",
+    checked: CHECKED,
+    source: "9to5Toys Best Buy main-event sale, Nov 26",
+    verdict: "GOOD",
+    evidence: "$150 off the Stanmore III home speaker.",
   },
   {
     id: "ring-doorbell-2k",
@@ -549,6 +578,7 @@ export const deals = [
     source: "TradingView / Benzinga Black Friday roundup, Nov 27",
     verdict: "GOOD",
     evidence: "$50 off the bundle; the only Switch 2 discount in the sale.",
+    alsoAt: "Target $499.99",
   },
   {
     id: "donkey-kong-bananza",

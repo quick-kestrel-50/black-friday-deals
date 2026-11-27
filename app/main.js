@@ -1,6 +1,7 @@
-// DEAL OR NO DEAL: hash routes, live search and filters. The deals live in
-// data.js, so the site needs no network to show them; each deal links out
-// to its store.
+// DEAL OR NO DEAL: hash routes, live search and filters, and a watchlist.
+// The deals live in data.js, so the site needs no network to show them;
+// each deal links out to its store. The watchlist lives in localStorage,
+// so saved deals survive a reload.
 //
 //   #/            the full deals table, with search and filters
 //   #/deal/<id>   one deal, with its verdict and evidence
@@ -11,11 +12,22 @@
 // screen, so a screenshot script knows when to capture.
 
 import { deals } from "./data.js";
-import { applyFilters, biggest, deal, how, list, missing } from "./views.js";
+import { applyFilters, biggest, deal, how, list, missing, row } from "./views.js";
 
 const app = document.getElementById("app");
 
-const state = { q: "", cat: "All", store: "All", verdict: "All", minOff: 0, sort: "off" };
+const state = { q: "", cat: "All", store: "All", verdict: "All", minOff: 0, sort: "off", watchOnly: false };
+
+// The watchlist: deal ids saved in this browser, nothing sent anywhere.
+const watch = new Set(JSON.parse(localStorage.getItem("deal-watchlist") || "[]"));
+function saveWatch() {
+  localStorage.setItem("deal-watchlist", JSON.stringify([...watch]));
+}
+function toggleWatch(id) {
+  if (watch.has(id)) watch.delete(id);
+  else watch.add(id);
+  saveWatch();
+}
 
 function bindControls() {
   const q = app.querySelector("#q");
@@ -27,6 +39,7 @@ function bindControls() {
     state.verdict = app.querySelector("#verdict").value;
     state.minOff = Number(app.querySelector("#minoff").value);
     state.sort = app.querySelector("#sort").value;
+    state.watchOnly = app.querySelector("#watchonly").checked;
     const pos = q.selectionStart;
     renderListOnly();
     const next = app.querySelector("#q");
@@ -34,32 +47,51 @@ function bindControls() {
     next.setSelectionRange(pos, pos);
   };
   q.addEventListener("input", rerender);
-  for (const id of ["cat", "store", "verdict", "minoff", "sort"]) {
+  for (const id of ["cat", "store", "verdict", "minoff", "sort", "watchonly"]) {
     app.querySelector(`#${id}`).addEventListener("change", rerender);
   }
+  // Reset returns every control to its starting value and shows all deals.
+  app.querySelector("#reset").addEventListener("click", () => {
+    Object.assign(state, { q: "", cat: "All", store: "All", verdict: "All", minOff: 0, sort: "off", watchOnly: false });
+    render();
+  });
+  // Pressing / anywhere puts the cursor in the search box.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && document.activeElement !== q) {
+      event.preventDefault();
+      q.focus();
+    }
+  });
+  // Stars toggle the watchlist without losing the search text or scroll.
+  app.querySelector("tbody").addEventListener("click", (event) => {
+    const star = event.target.closest(".star");
+    if (!star) return;
+    toggleWatch(star.dataset.id);
+    renderListOnly();
+  });
 }
 
 function renderListOnly() {
-  // Re-render just the count + table body so typing in search never loses focus.
-  const shown = applyFilters(deals, state);
+  // Re-render just the count, the watchlist label and the table body, so
+  // typing in search never loses focus or scroll position.
+  const shown = applyFilters(deals, state, watch);
   const count = app.querySelector(".count");
-  if (count) count.innerHTML = `<b>${shown.length}</b> of ${deals.length} deals shown. Prices move — check the store page before you buy. <a href="#/how">How every price was checked →</a>`;
+  if (count) {
+    count.innerHTML = `<b>${shown.length}</b> of ${deals.length} deals shown. Prices move — check the store page before you buy. <a href="#/how">How every price was checked →</a>`;
+  }
+  // Update the watchlist count in place: replacing the label would destroy
+  // the checkbox and its change listener.
+  const countSpan = app.querySelector("#watchcount");
+  if (countSpan) countSpan.textContent = watch.size;
+  const watchBox = app.querySelector("#watchonly");
+  if (watchBox) watchBox.checked = state.watchOnly;
   const body = app.querySelector("tbody");
   if (body) {
     body.innerHTML = shown.length
-      ? shown
-          .map(
-            (d, i) =>
-              `<tr><td class="n">${i + 1}</td><td class="p"><a href="#/deal/${encodeURIComponent(d.id)}">${esc(d.title)}</a><span class="cat">${esc(d.category)}</span></td><td>${esc(d.store)}</td><td class="price">$${fmt(d.price)}</td><td class="was"><s>$${fmt(d.was)}</s></td><td class="off">−${Math.round((1 - d.price / d.was) * 100)}%</td><td class="save">$${fmt(d.was - d.price)}</td><td><span class="verdict ${vclass(d.verdict)}">${esc(d.verdict)}</span></td><td><a class="go" href="${esc(d.url)}" target="_blank" rel="noopener">Shop ↗</a></td></tr>`,
-          )
-          .join("")
-      : `<tr><td colspan="9">No deal matches. Loosen a filter.</td></tr>`;
+      ? shown.map((d, i) => row(d, i, watch)).join("")
+      : `<tr><td colspan="10">No deal matches. Loosen a filter.</td></tr>`;
   }
 }
-
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
-const vclass = (v) => ({ "NEW LOW": "v-new", "REAL DEAL": "v-real", GOOD: "v-good", OK: "v-ok" })[v] || "v-ok";
 
 function render() {
   window.__shotReady = false;
@@ -71,13 +103,19 @@ function render() {
     app.innerHTML = found ? deal(found, deals) : missing();
   } else if (hash.startsWith("#/biggest")) {
     document.title = "Ranked by discount | DEAL OR NO DEAL";
-    app.innerHTML = biggest(deals);
+    app.innerHTML = biggest(deals, watch);
+    app.querySelector("tbody").addEventListener("click", (event) => {
+      const star = event.target.closest(".star");
+      if (!star) return;
+      toggleWatch(star.dataset.id);
+      render();
+    });
   } else if (hash.startsWith("#/how")) {
     document.title = "How prices were checked | DEAL OR NO DEAL";
     app.innerHTML = how(deals);
   } else {
-    document.title = "DEAL OR NO DEAL — Black Friday 2026: 49 real deals, checked";
-    app.innerHTML = list(deals, state);
+    document.title = "DEAL OR NO DEAL — Black Friday 2026: 51 real deals, checked";
+    app.innerHTML = list(deals, state, watch);
     bindControls();
   }
   window.scrollTo(0, 0);
